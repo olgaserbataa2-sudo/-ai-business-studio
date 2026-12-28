@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<meta name="description" content="AI Business Studio — помощник для создания рекламных текстов.">
+<link rel="manifest" href="manifest.webmanifest">
+<title>AI Business Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121e31;--line:#26364f;--text:#f4f7fb;--muted:#aab8ca;--accent:#8bafff}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#101d32,#090f1b 65%);font:16px system-ui,sans-serif;color:var(--text);min-height:100vh}
+main{max-width:760px;margin:auto;padding:22px 16px 50px}.top{display:flex;align-items:center;gap:12px;margin:8px 0 22px}.logo{width:46px;height:46px;border-radius:15px;background:linear-gradient(135deg,#7ba7ff,#9b7cff);display:grid;place-items:center;font-size:24px}.eyebrow{color:#9be3c0;font-size:12px;letter-spacing:1.5px;font-weight:700}.top h1{font-size:21px;margin:2px 0}.hero,.card{padding:20px;border:1px solid var(--line);border-radius:20px;background:#121e31;margin-top:16px}.hero{background:linear-gradient(135deg,#1a2a43,#111a2a)}.hero h2{font-size:27px;line-height:1.15;margin:0 0 9px}.hero p,.hint{color:var(--muted);line-height:1.5}.tag{display:inline-block;margin-top:15px;border:1px solid #36506e;border-radius:99px;padding:6px 10px;color:#c7d8f4;font-size:12px}.card h3{margin:0 0 15px;font-size:18px}.field{margin:13px 0}.field label{display:block;color:#d5deeb;font-size:13px;margin-bottom:7px}input,select{width:100%;border:1px solid #344760;border-radius:12px;background:#0b1422;color:var(--text);padding:13px;font:inherit}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.btn{border:0;border-radius:13px;padding:13px 16px;font-weight:700;font-size:15px;cursor:pointer}.primary{background:linear-gradient(110deg,#8eb4ff,#a78bfa);color:#10182a;width:100%;margin-top:8px}.secondary{background:#23344c;color:#e9f1ff}.result{white-space:pre-wrap;line-height:1.55;color:#e8eef8;background:#0a1321;border:1px solid #2c405b;border-radius:13px;padding:15px;min-height:110px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.hint{font-size:12px}.footer{text-align:center;color:#8192a8;font-size:12px;margin:20px 5px}@media(max-width:520px){.grid{grid-template-columns:1fr}.hero h2{font-size:24px}}
+</style>
+</head>
+<body><main>
+<header class="top"><div class="logo">✦</div><div><div class="eyebrow">YOUR CREATIVE ASSISTANT</div><h1>AI Business Studio</h1></div></header>
+<section class="hero"><h2>Реклама, которая помогает бизнесу быть заметнее.</h2><p>Создавай идеи и рекламные тексты для бизнеса прямо с телефона.</p><span class="tag">БЕТА · ВЕРСИЯ 0.1</span></section>
+<section class="card"><h3>✦ Создать рекламный материал</h3>
+<div class="field"><label for="business">Тип бизнеса</label><select id="business"><option>Автосалон</option><option>Автомойка или детейлинг</option><option>Кафе или ресторан</option><option>Магазин одежды</option><option>Салон красоты</option><option>Интернет-магазин</option><option>Другое</option></select></div>
+<div class="grid"><div class="field"><label for="format">Формат</label><select id="format"><option>Пост для Instagram</option><option>Сценарий TikTok / Reels</option><option>Рекламное объявление</option><option>История Stories</option></select></div><div class="field"><label for="tone">Стиль</label><select id="tone"><option>Современный и уверенный</option><option>Премиальный</option><option>Дружелюбный</option><option>Яркий и энергичный</option><option>Минималистичный</option></select></div></div>
+<div class="field"><label for="product">Что рекламируем?</label><input id="product" placeholder="Например: чёрный BMW 5 серии"></div>
+<div class="field"><label for="benefit">Главное преимущество</label><input id="benefit" placeholder="Например: комфорт и внимание к деталям"></div>
+<div class="field"><label for="contact">Призыв к действию</label><input id="contact" placeholder="Например: Напишите нам в Direct"></div>
+<button class="btn primary" id="generate">Создать рекламный текст</button></section>
+<section class="card"><h3>Твой результат</h3><div class="result" id="result">Заполни поля выше и нажми «Создать рекламный текст».</div><div class="actions"><button class="btn secondary" id="copy">Скопировать текст</button><button class="btn secondary" id="prompt">Скопировать AI-запрос</button></div><p class="hint" id="message">Демо-версия использует шаблоны. Подключение настоящей AI-модели будет следующим этапом.</p></section>
+<section class="card"><h3>Как пользоваться</h3><p class="hint">Выбери сферу бизнеса, формат и стиль. Укажи продукт и преимущество. Скопируй результат или AI-запрос и доработай его. Проверяй факты, цены и характеристики перед публикацией.</p></section>
+<div class="footer">AI Business Studio · Учебный MVP · 0.1</div></main>
+<script>
+const $=id=>document.getElementById(id);let lastPrompt='';
+function make(){const b=$('business').value,f=$('format').value,t=$('tone').value,p=$('product').value.trim()||'ваше предложение',v=$('benefit').value.trim()||'внимание к качеству и сервису',c=$('contact').value.trim()||'Напишите нам, чтобы узнать подробности';let h='Откройте для себя '+p+'.';if(b==='Автосалон')h='Ваш следующий автомобиль начинается здесь.';if(b==='Автомойка или детейлинг')h='Чистота, которую видно с первого взгляда.';if(b==='Кафе или ресторан')h='Место, куда хочется возвращаться.';if(b==='Магазин одежды')h='Добавьте характер своему образу.';if(b==='Салон красоты')h='Время уделить внимание себе.';$('result').textContent=h+'\n\n'+p+' — '+v+'.\n\nВыбирайте качество, комфорт и внимание к деталям.\n\n'+c+'.\n\n#реклама #бизнес';lastPrompt='Ты опытный маркетолог. Создай '+f+' для бизнеса: '+b+'. Продукт: '+p+'. Преимущество: '+v+'. Стиль: '+t+'. Призыв: '+c+'. Напиши естественно на русском, не выдумывай факты, цены и гарантии. Предложи два заголовка и готовый текст.';$('message').textContent='Черновик готов. Проверь факты и адаптируй текст перед публикацией.'}
+$('generate').addEventListener('click',make);
+async function copyText(s){try{await navigator.clipboard.writeText(s);$('message').textContent='Скопировано!'}catch(e){$('message').textContent='Автокопирование недоступно — выдели текст вручную.'}}
+$('copy').addEventListener('click',()=>copyText($('result').textContent));$('prompt').addEventListener('click',()=>{if(!lastPrompt)make();copyText(lastPrompt)});
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script></body></html>
