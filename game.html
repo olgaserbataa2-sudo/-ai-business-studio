@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#081321"><title>Coin Rush — AI Business Studio</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#07111e;color:#f5f7fb;font-family:system-ui,-apple-system,Segoe UI,sans-serif}body{display:flex;justify-content:center;padding:14px}.app{width:min(100%,560px)}header{display:flex;align-items:center;justify-content:space-between;padding:8px 2px 14px}.brand{font-weight:850;font-size:19px;letter-spacing:.2px}.brand span{color:#ffc84a}.back{color:#a9bdd5;text-decoration:none;font-size:13px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:10px}.stat{background:#122238;border:1px solid #233b58;border-radius:14px;padding:10px;text-align:center}.stat small{display:block;color:#91a7c2;font-size:11px}.stat b{font-size:21px}.stage{position:relative;border:1px solid #294363;border-radius:20px;overflow:hidden;background:#0b1c31;box-shadow:0 16px 45px #0007}.stage canvas{display:block;width:100%;height:auto;touch-action:none}.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:22px;background:#06111dcc;text-align:center}.overlay.hidden{display:none}.panel{max-width:340px}.panel .emoji{font-size:48px}.panel h1{font-size:27px;margin:8px 0}.panel p{color:#b4c5d9;line-height:1.5;font-size:14px}.btn{border:0;border-radius:13px;padding:13px 22px;background:linear-gradient(110deg,#ffdb70,#ffa72f);color:#2a1b04;font-weight:850;font-size:16px;cursor:pointer}.controls{display:flex;gap:10px;margin-top:12px}.controls button{flex:1;background:#13263d;color:#eaf2ff;border:1px solid #2c4665;border-radius:13px;padding:12px;font-weight:700}.tip{text-align:center;color:#8299b5;font-size:12px;line-height:1.5;margin:13px 6px}.footer{text-align:center;color:#5f7693;font-size:11px;margin:18px}
+</style></head>
+<body><main class="app">
+<header><div class="brand">🪙 COIN <span>RUSH</span></div><a class="back" href="./">AI Business Studio ↗</a></header>
+<section class="stats"><div class="stat"><small>ОЧКИ</small><b id="score">0</b></div><div class="stat"><small>РЕКОРД</small><b id="best">0</b></div><div class="stat"><small>ЖИЗНИ</small><b id="lives">❤️❤️❤️</b></div></section>
+<div class="stage"><canvas id="game" width="480" height="640" aria-label="Игровое поле Coin Rush"></canvas>
+<div class="overlay" id="overlay"><div class="panel"><div class="emoji">🪙</div><h1 id="title">Лови монеты!</h1><p id="desc">Двигай корзину пальцем, лови золотые монеты и уворачивайся от бомб. У тебя три жизни. Сколько очков наберёшь?</p><button class="btn" id="start">Начать игру</button></div></div></div>
+<div class="controls"><button id="left" aria-label="Влево">◀ Влево</button><button id="pause">Ⅱ Пауза</button><button id="right" aria-label="Вправо">Вправо ▶</button></div>
+<p class="tip">Управление: проведи пальцем по игровому полю или используй кнопки. Лови 🪙, избегай 💣. Каждые 10 монет скорость растёт!</p>
+<div class="footer">COIN RUSH · мини-игра · версия 1.0</div>
+</main>
+<script>
+(()=>{const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');const $=id=>document.getElementById(id);
+const W=480,H=640;let running=false,paused=false,score=0,lives=3,best=0,items=[],frame=0,last=0,spawn=0,player={x:240,y:575,w:92,h:28},keys={left:false,right:false},raf=0;
+try{best=Number(localStorage.getItem('coinrush-best')||0)}catch(e){}$('best').textContent=best;
+function rounded(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
+function background(){const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#102b49');g.addColorStop(1,'#071321');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.fillStyle='#ffffff0b';for(let i=0;i<36;i++){let x=(i*83)%W,y=(i*137+frame*.18)%H;ctx.beginPath();ctx.arc(x,y,1.5,0,Math.PI*2);ctx.fill()}}
+function drawBasket(){ctx.save();ctx.translate(player.x,player.y);ctx.shadowColor='#ffbd3d88';ctx.shadowBlur=18;ctx.fillStyle='#f5a623';ctx.beginPath();ctx.moveTo(-player.w/2,0);ctx.lineTo(player.w/2,0);ctx.lineTo(player.w/2-12,player.h);ctx.lineTo(-player.w/2+12,player.h);ctx.closePath();ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#ffe19a';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-player.w/2-3,0);ctx.lineTo(player.w/2+3,0);ctx.stroke();ctx.fillStyle='#704313';ctx.fillRect(-player.w/2+12,9,player.w-24,4);ctx.restore()}
+function drawItem(o){ctx.save();ctx.translate(o.x,o.y);if(o.type==='coin'){ctx.shadowColor='#ffd34d';ctx.shadowBlur=16;ctx.fillStyle='#ffbf28';ctx.beginPath();ctx.arc(0,0,o.r,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#fff0a3';ctx.lineWidth=3;ctx.stroke();ctx.fillStyle='#9c5b08';ctx.font='bold 19px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('$',0,1)}else{ctx.font='31px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('💣',0,1)}ctx.restore()}
+function render(){background();for(const o of items)drawItem(o);drawBasket();if(!running&&!paused){ctx.fillStyle='#ffffff12';ctx.fillRect(0,0,W,H)}}
+function update(dt){frame+=dt;let speed=260+Math.min(score,100)*2.2;if(keys.left)player.x-=speed*dt;if(keys.right)player.x+=speed*dt;player.x=Math.max(player.w/2+5,Math.min(W-player.w/2-5,player.x));spawn+=dt;let interval=Math.max(.34,.9-score*.004);if(spawn>interval){spawn=0;items.push({x:25+Math.random()*(W-50),y:-25,r:17,type:Math.random()<Math.min(.28,.13+score*.001)?'bomb':'coin',v:190+Math.random()*90+score*1.6})}
+for(let i=items.length-1;i>=0;i--){const o=items[i];o.y+=o.v*dt;if(o.y+o.r>player.y&&o.y-o.r<player.y+player.h&&Math.abs(o.x-player.x)<player.w/2+o.r*.45){if(o.type==='coin'){score++;$('score').textContent=score;if(score>best){best=score;$('best').textContent=best;try{localStorage.setItem('coinrush-best',best)}catch(e){}}}else{lives--;$('lives').textContent='❤️'.repeat(lives)+'🖤'.repeat(3-lives);if(lives<=0){endGame();return}}items.splice(i,1);continue}if(o.y>H+30)items.splice(i,1)}
+}
+function loop(t){if(!running)return;const dt=Math.min((t-last)/1000||0,.035);last=t;if(!paused)update(dt);render();raf=requestAnimationFrame(loop)}
+function start(){cancelAnimationFrame(raf);score=0;lives=3;items=[];frame=0;spawn=0;player.x=W/2;running=true;paused=false;$('score').textContent='0';$('lives').textContent='❤️❤️❤️';$('pause').textContent='Ⅱ Пауза';$('overlay').classList.add('hidden');last=performance.now();raf=requestAnimationFrame(loop)}
+function endGame(){running=false;cancelAnimationFrame(raf);$('title').textContent='Игра окончена!';$('desc').textContent='Ты собрал(а) '+score+' монет. Рекорд: '+best+'. Попробуешь ещё раз?';$('start').textContent='Играть снова';$('overlay').classList.remove('hidden')}
+function moveFromEvent(e){const r=canvas.getBoundingClientRect();player.x=(e.clientX-r.left)/r.width*W}
+canvas.addEventListener('pointerdown',e=>{moveFromEvent(e);canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointermove',e=>{if(e.buttons||e.pressure>0)moveFromEvent(e)});
+function bindHold(id,key){const el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>el.addEventListener(ev,()=>keys[key]=false))}
+bindHold('left','left');bindHold('right','right');
+$('start').addEventListener('click',start);$('pause').addEventListener('click',()=>{if(!running)return;paused=!paused;$('pause').textContent=paused?'▶ Продолжить':'Ⅱ Пауза';if(paused){ctx.fillStyle='#06111d99';ctx.fillRect(0,0,W,H);ctx.fillStyle='white';ctx.font='bold 32px system-ui';ctx.textAlign='center';ctx.fillText('ПАУЗА',W/2,H/2)}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&running&&!paused){paused=true;$('pause').textContent='▶ Продолжить'}});
+render();
+})();
+</script></body></html>
